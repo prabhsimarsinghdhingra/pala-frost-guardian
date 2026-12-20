@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+cdk.out/
+pala-data.json
+pala-data.json.tmp
+.DS_Store

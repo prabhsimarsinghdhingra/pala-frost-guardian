@@ -1,0 +1,4 @@
+# Optional. The local app runs with the Python standard library alone.
+# Installing this switches consent checks from the built-in fallback to the Cedar engine
+# (AWS open source) evaluating policies/pala.cedar. The UI shows which one is active.
+cedarpy

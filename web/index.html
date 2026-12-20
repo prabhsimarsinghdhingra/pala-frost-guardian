@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pala - frost guardian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&display=swap">
+<style>
+  /* Palette: frost paper, night ink, and three alert colours that also differ in word and shape. */
+  :root{
+    --paper:#eef3f6; --card:#ffffff; --ink:#122033; --mute:#566879; --line:#d5dfe7; --soft:#e6edf2;
+    --safe:#1b8a60; --watch:#b87800; --danger:#c0314a; --none:#6c7a88;
+    --safe-bg:#e1f3ea; --watch-bg:#faefd3; --danger-bg:#fbe3e7; --none-bg:#e8edf1;
+    --accent:#2a4d8f; --night:#0f1a33; --ice:#8fe3ff; --mint:#7ff0b0;
+    --r:14px; --shadow:0 1px 2px rgba(18,32,51,.06), 0 8px 24px -12px rgba(18,32,51,.18);
+    --font:"Atkinson Hyperlegible","Segoe UI","Nirmala UI","Noto Sans Devanagari","Noto Sans Gurmukhi",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--paper:#0b1220;--card:#131d2e;--ink:#e6edf5;--mute:#9db0c3;--line:#26354a;--soft:#1b2940;
+      --safe:#46c995;--watch:#f0b73c;--danger:#ff7b8f;--none:#92a2b3;
+      --safe-bg:#12352a;--watch-bg:#3a2d0e;--danger-bg:#3d1620;--none-bg:#1d2a3b;--accent:#8db2ff;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6)}
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font)}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  .mute{color:var(--mute)} .sm{font-size:.88rem} .num{font-variant-numeric:tabular-nums}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* header */
+  header{background:var(--night);color:#e9f0fb}
+  .top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 0}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .brand svg{width:34px;height:34px}
+  .brand b{font-size:1.45rem;letter-spacing:.2px} .brand span{font-size:.85rem;color:#a9bad3;display:block;margin-top:-4px}
+  header select{background:#1a2a4d;border:1px solid #2f4574;color:#e9f0fb;border-radius:10px;padding:7px 10px;max-width:190px}
+  .seg{display:inline-flex;border:1px solid #2f4574;border-radius:10px;overflow:hidden}
+  .seg button{background:#1a2a4d;border:0;color:#cfdcf2;padding:7px 11px;min-width:42px}
+  .seg button[aria-pressed=true]{background:#e9f0fb;color:#0f1a33;font-weight:700}
+  .bell{position:relative;background:#1a2a4d;border:1px solid #2f4574;border-radius:10px;width:42px;height:38px;color:#e9f0fb}
+  .bell i{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-style:normal;font-size:.72rem;
+          min-width:19px;height:19px;border-radius:10px;display:none;place-items:center;padding:0 5px;font-weight:700}
+  .bell i.on{display:grid}
+  nav[role=tablist]{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  nav button{background:none;border:0;color:#a9bad3;padding:10px 16px;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button[aria-selected=true]{color:#fff;border-color:var(--ice);font-weight:700}
+  nav .dot{display:inline-block;background:var(--danger);color:#fff;border-radius:9px;font-size:.7rem;padding:0 6px;margin-left:6px}
+
+  main.wrap{padding:18px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+  .stack{display:grid;gap:14px}
+  h2{font-size:1.05rem;margin:0 0 10px} h3{font-size:.98rem;margin:0}
+  .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.78rem;border:1px dashed var(--watch);color:var(--watch);margin-left:6px;vertical-align:middle}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.88rem;background:var(--card)}
+  .btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px}
+  .btn:hover{border-color:var(--accent)} .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.btn.primary{color:#0b1220}}
+  .btn.sm{padding:4px 10px;font-size:.88rem}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  /* mode bar */
+  .modebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .tog{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
+  .tog button{border:0;background:none;padding:8px 16px;border-radius:9px;color:var(--mute)}
+  .tog button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:var(--shadow)}
+  .whatif{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .whatif.on{display:block}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:.88rem}
+  .chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.chips button[aria-pressed=true]{color:#0b1220}}
+  .knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 22px}
+  .knob label{display:flex;justify-content:space-between;font-size:.88rem;color:var(--mute)}
+  .knob output{color:var(--ink);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+
+  /* outlook */
+  .outlook{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tile{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;text-align:left;display:grid;gap:2px;min-height:96px}
+  .tile[aria-pressed=true]{border-color:var(--ink);box-shadow:var(--shadow)}
+  .tile .d{font-weight:700} .tile .w{font-size:.82rem;color:var(--mute)}
+  .tile .lv{display:flex;align-items:center;gap:6px;font-weight:700;margin-top:4px}
+  .tile .p{font-size:1.25rem;font-weight:700}
+  .shape{width:11px;height:11px;display:inline-block;flex:none}
+  .GREEN .shape,.shape.GREEN{background:var(--safe);border-radius:50%}
+  .AMBER .shape,.shape.AMBER{background:var(--watch);transform:rotate(45deg) scale(.85)}
+  .RED .shape,.shape.RED{background:var(--danger);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .UNKNOWN .shape,.shape.UNKNOWN{background:var(--none);border-radius:2px}
+  .GREEN{--c:var(--safe);--cb:var(--safe-bg)} .AMBER{--c:var(--watch);--cb:var(--watch-bg)}
+  .RED{--c:var(--danger);--cb:var(--danger-bg)} .UNKNOWN{--c:var(--none);--cb:var(--none-bg)}
+  .lvtxt{color:var(--c)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;border-left:6px solid var(--c);background:linear-gradient(90deg,var(--cb),var(--card) 55%)}
+  .gauge{position:relative;width:150px;height:150px}
+  .gauge svg{width:150px;height:150px;transform:rotate(-90deg)}
+  .gauge .track{stroke:var(--soft)} .gauge .arc{stroke:var(--c);transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+  .gauge .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .gauge .mid b{font-size:2.5rem;line-height:1} .gauge .mid small{color:var(--mute);font-size:.78rem;max-width:90px}
+  .headline{font-size:clamp(1.35rem,3vw,2rem);line-height:1.2;margin:0 0 10px;font-weight:700}
+  .facts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .facts .pill b{font-weight:700}
+  .infoline{font-size:.86rem;color:var(--mute);margin-top:8px}
+  @media (max-width:640px){.hero{grid-template-columns:1fr;justify-items:start}.outlook{gap:6px}.tile{padding:8px;min-height:88px}.tile .p{font-size:1.05rem}}
+
+  /* night chart: the one showpiece */
+  .chartcard{background:var(--night);color:#e7efff;border-color:#243764;padding:14px 14px 10px}
+  .chartcard h2{color:#e7efff}
+  .chartwrap{position:relative;touch-action:pan-y}
+  .chartwrap svg{display:block;width:100%;height:auto;border-radius:10px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:#b7c7e3;margin:8px 2px 2px}
+  .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+  .tip{position:absolute;pointer-events:none;background:#fff;color:#122033;border-radius:10px;padding:8px 10px;font-size:.84rem;
+       box-shadow:0 6px 20px rgba(0,0,0,.35);display:none;min-width:150px;z-index:3}
+  .tip b{display:block;margin-bottom:2px}
+  .draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw .9s .1s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.gauge .arc{transition:none}}
+
+  /* actions */
+  .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .act{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px}
+  .act[aria-pressed=true]{border-color:var(--safe);background:linear-gradient(var(--safe-bg),var(--card) 75%)}
+  .act .ic{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .act .t{font-weight:700;line-height:1.25}
+  .ba{display:grid;gap:4px;font-size:.88rem}
+  .ba .bar{height:9px;border-radius:5px;background:var(--soft);overflow:hidden;display:block}
+  .ba .bar i{display:block;height:100%;border-radius:5px;transition:width .5s}
+  .ba .before i{background:var(--none);opacity:.55} .ba .after i{background:var(--safe)}
+  .best{font-size:.76rem;background:var(--safe);color:#fff;border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:middle}
+  @media (prefers-color-scheme:dark){.best{color:#0b1220}}
+
+  /* why-colder */
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .meter{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+  .meter .bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;display:block}
+  .meter .bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+  .drop{display:flex;align-items:flex-end;gap:14px;margin:8px 0}
+  .drop div{text-align:center} .drop b{display:block;font-size:1.7rem;line-height:1.1}
+  @media (max-width:760px){.why{grid-template-columns:1fr}.meter{grid-template-columns:110px 1fr auto}}
+
+  /* alerts */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center}
+  .node{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:.9rem;background:var(--card)}
+  .node.active{border-color:var(--accent);animation:pulse 1.4s infinite}
+  .node.done{border-color:var(--safe);background:var(--safe-bg)} .node.fail{border-color:var(--danger);background:var(--danger-bg)}
+  .node.skip{opacity:.55} .node b{display:block}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(42,77,143,.18)}}
+  @media (prefers-reduced-motion:reduce){.node.active{animation:none}}
+  .arrow{color:var(--mute)}
+  .cd{height:8px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:10px}
+  .cd i{display:block;height:100%;background:var(--accent);transition:width .3s linear}
+  .mail{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.92rem;white-space:pre-line}
+  .mail.esc{border-color:var(--watch);background:var(--watch-bg)}
+  .ev{font-size:.84rem;color:var(--mute)}
+
+  /* tables, forms */
+  table{width:100%;border-collapse:collapse} td,th{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:top}
+  th{color:var(--mute);font-weight:400}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .fgrid label{display:grid;gap:3px;font-size:.84rem;color:var(--mute)}
+  .fgrid input,.fgrid select,.inp{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;color:var(--ink)}
+  .fieldcard{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .chip{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:2px 4px 2px 10px;font-size:.86rem}
+  .chip button{border:0;background:none;color:var(--mute);width:22px;height:22px;border-radius:50%}
+  .ok{color:var(--safe)} .bad{color:var(--danger)}
+  .empty{text-align:center;padding:26px 10px;color:var(--mute)}
+  .toast{position:fixed;right:14px;bottom:14px;background:var(--night);color:#fff;border-radius:12px;padding:12px 16px;max-width:320px;
+         box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10;display:none;border-left:5px solid var(--danger)}
+  .toast.on{display:block}
+  .skel{opacity:.55;transition:opacity .2s}
+  footer{color:var(--mute);font-size:.82rem;padding:6px 0 30px}
+  .panel{display:none}.panel.on{display:grid}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#8fe3ff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#2f4574"/>
+          <path d="M20 6v28M8 13l24 14M8 27l24-14"/><path d="M16 9l4 3 4-3M16 31l4-3 4 3" stroke-width="1.6"/>
+        </svg>
+        <div><b>Pala</b><span id="tagline">frost guardian</span></div>
+      </div>
+      <select id="fsel" aria-label="Field"></select>
+      <div class="seg" role="group" aria-label="Language" id="langseg">
+        <button data-lang="en" aria-pressed="true">EN</button><button data-lang="hi" aria-pressed="false">हिं</button><button data-lang="pa" aria-pressed="false">ਪੰ</button>
+      </div>
+      <select id="user" aria-label="Acting as (simulated sign-in)" title="Simulated sign-in: acting as">
+        <option value="farmer">as farmer (owner)</option><option value="family">as family</option><option value="stranger">as stranger</option>
+      </select>
+      <button class="bell" id="bell" aria-label="Alerts">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+        <i id="bellN">0</i>
+      </button>
+    </div>
+    <nav role="tablist" id="tabs"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="p-tonight" class="panel on stack" role="tabpanel">
+    <div class="card">
+      <div class="modebar">
+        <div class="tog" role="group" aria-label="Data source">
+          <button id="mLive" aria-pressed="false"></button><button id="mSim" aria-pressed="true"></button>
+        </div>
+        <div class="row"><span id="srcline" class="sm mute"></span></div>
+      </div>
+      <div class="whatif" id="whatif">
+        <div class="chips" id="presets" role="group" aria-label="Presets"></div>
+        <details id="knobsBox"><summary class="btn sm" style="display:inline-block;margin-bottom:10px">Adjust the night</summary>
+        <div class="knobs" id="knobs"></div></details>
+        <p class="infoline" style="margin-bottom:0">Moves the simulated forecast. The real engine recomputes everything on each change: the chart, the four-night outlook, the actions.</p>
+      </div>
+    </div>
+    <div class="outlook" id="outlook" aria-label="Four-night outlook"></div>
+    <div class="card hero GREEN" id="hero"></div>
+    <div class="card chartcard">
+      <h2 id="chartTitle"></h2>
+      <div class="chartwrap" id="chartwrap" tabindex="0" aria-describedby="chartAlt">
+        <div id="chart"></div><div class="tip" id="tip"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <p class="sr" id="chartAlt"></p>
+    </div>
+    <div class="card" id="actionsCard"></div>
+    <div class="card" id="whyCard"></div>
+    <div class="card" id="wordsCard"></div>
+  </section>
+
+  <section id="p-alerts" class="panel stack" role="tabpanel">
+    <div class="card">
+      <h2>Alert workflow</h2>
+      <p class="mute sm" style="margin-top:0">When tonight is RED, Pala emails the farmer, waits for an acknowledgement, escalates to the backup contact, and records "unacknowledged" if nobody replies. Locally this is a stand-in for SNS and Step Functions; on AWS it is the real task-token workflow in <code>infra/</code>.</p>
+      <div class="flow" id="flow"></div>
+      <div class="cd" id="cdwrap" style="display:none"><i id="cdbar"></i></div>
+      <p class="sm mute" id="cdtext" style="margin:6px 0 0"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="alertBtn2"></button>
+        <button class="btn" id="resetBtn">Clear alerts</button><span class="sm mute" id="alertMsg"></span>
+      </div>
+    </div>
+    <div class="card"><h2>Inbox</h2><div id="inbox"><div class="empty">No alerts yet. Choose the "Clear, calm, cold" preset on the Tonight tab, then send an alert.</div></div></div>
+    <div class="card"><h2>Workflow log</h2><div id="exlog" class="sm"><span class="mute">Nothing has run yet.</span></div></div>
+  </section>
+
+  <section id="p-fields" class="panel stack" role="tabpanel">
+    <div class="card"><h2>Your fields</h2><p class="mute sm" style="margin-top:0">Only the owner and people the owner shares a field with can open it. Rules are written in Cedar (<code>policies/pala.cedar</code>) and enforced on the server by <b id="engineName">the policy engine</b>. The sign-in is simulated.</p>
+      <div class="stack" id="fieldlist"></div></div>
+    <div class="card"><h2>Add a field</h2>
+      <div class="fgrid">
+        <label>Field name<input id="nf_id" placeholder="north-field"></label>
+        <label>Crop<select id="nf_crop"><option value="potato">Potato</option><option value="wheat">Wheat</option></select></label>
+        <label>Sowing date<input id="nf_sow" type="date"></label>
+        <label>Ground<select id="nf_terrain"><option value="flat">Flat</option><option value="low_lying">Low-lying (cold air pools)</option><option value="raised">Raised</option></select></label>
+        <label>Latitude<input id="nf_lat" value="30.97" inputmode="decimal"></label>
+        <label>Longitude<input id="nf_lon" value="76.53" inputmode="decimal"></label>
+        <label>Alerts in<select id="nf_lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option></select></label>
+        <label>Farmer name<input id="nf_name" placeholder="Gurpreet"></label>
+        <label>Backup contact<input id="nf_backup" placeholder="Neighbour or family"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="nf_btn">Add field</button>
+        <button class="btn" id="nf_geo" type="button">Use my location</button><span id="nf_msg" class="sm"></span></div>
+    </div>
+  </section>
+
+  <section id="p-history" class="panel stack" role="tabpanel">
+    <div class="card"><h2>Past nights</h2><div id="hist"><div class="empty">Loading…</div></div></div>
+    <div class="card"><h2>What actually happened, by predicted level</h2>
+      <p class="mute sm" style="margin-top:0">Built only from nights that Pala assessed live and the owner then reported. Simulated runs are never scored. Counts are raw: a few nights prove nothing yet.</p>
+      <div id="board"></div></div>
+  </section>
+
+  <section id="p-accuracy" class="panel stack" role="tabpanel">
+    <div class="card"><div class="row"><h2 style="margin:0">Calibration check</h2><span class="tag">SYNTHETIC</span><button class="btn sm" id="btBtn">Run check</button></div>
+      <div id="bt" class="sm mute" style="margin-top:10px">Scores the engine on synthetic nights whose outcomes come from a hidden reference physics, and checks whether fitting its cooling constant helps. It shows the result as measured, including where fitting does not help.</div></div>
+  </section>
+
+  <footer>
+    Research prototype, not agronomic advice. Crop thresholds are placeholders pending ICAR / PAU sources; the cooling model and the action effects are heuristics.
+    Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Everything simulated is labelled. Hindi and Punjabi text is machine-written and awaits a native-speaker review.
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = x => Math.round(x * 100);
+const tmp = v => (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1) + " \u00b0C";
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- UI strings (hi/pa written by an AI; need native review) ---------- */
+const T = {
+  tonight:{en:"Tonight",hi:"आज रात",pa:"ਅੱਜ ਰਾਤ"}, alerts:{en:"Alerts",hi:"अलर्ट",pa:"ਅਲਰਟ"},
+  fields:{en:"Fields",hi:"खेत",pa:"ਖੇਤ"}, history:{en:"History",hi:"इतिहास",pa:"ਇਤਿਹਾਸ"}, accuracy:{en:"Accuracy",hi:"सटीकता",pa:"ਸਟੀਕਤਾ"},
+  live:{en:"Live forecast",hi:"लाइव पूर्वानुमान",pa:"ਲਾਈਵ ਪੇਸ਼ੀਨਗੋਈ"}, sim:{en:"What-if night",hi:"अगर ऐसी रात हो",pa:"ਜੇ ਇਹੋ ਜਿਹੀ ਰਾਤ ਹੋਵੇ"},
+  chance:{en:"chance of frost damage",hi:"पाले से नुकसान की संभावना",pa:"ਕੋਰੇ ਨਾਲ ਨੁਕਸਾਨ ਦੀ ਸੰਭਾਵਨਾ"},
+  danger:{en:"Danger window",hi:"ख़तरे का समय",pa:"ਖ਼ਤਰੇ ਦਾ ਸਮਾਂ"}, watch:{en:"Watch window",hi:"सावधानी का समय",pa:"ਸਾਵਧਾਨੀ ਦਾ ਸਮਾਂ"},
+  coldest:{en:"Coldest",hi:"सबसे ठंडा",pa:"ਸਭ ਤੋਂ ਠੰਢਾ"}, age:{en:"Data age",hi:"डेटा की उम्र",pa:"ਡਾਟੇ ਦੀ ਉਮਰ"},
+  conf:{en:"Confidence",hi:"भरोसा",pa:"ਭਰੋਸਾ"}, read:{en:"Read aloud",hi:"सुनें",pa:"ਸੁਣੋ"},
+  send:{en:"Send alert now (demo)",hi:"अलर्ट भेजें (डेमो)",pa:"ਅਲਰਟ ਭੇਜੋ (ਡੈਮੋ)"},
+  act:{en:"What you can do",hi:"आप क्या कर सकते हैं",pa:"ਤੁਸੀਂ ਕੀ ਕਰ ਸਕਦੇ ਹੋ"},
+  actHint:{en:"Tap an action to see its effect on the chart. Effects are estimates, not measurements.",
+           hi:"चार्ट पर असर देखने के लिए किसी उपाय पर टैप करें। असर अनुमान हैं, माप नहीं।",
+           pa:"ਚਾਰਟ ਉੱਤੇ ਅਸਰ ਦੇਖਣ ਲਈ ਕਿਸੇ ਉਪਾਅ ਉੱਤੇ ਟੈਪ ਕਰੋ। ਅਸਰ ਅੰਦਾਜ਼ੇ ਹਨ, ਮਾਪ ਨਹੀਂ।"},
+  risk:{en:"Risk",hi:"ख़तरा",pa:"ਖ਼ਤਰਾ"}, best:{en:"Best",hi:"सबसे असरदार",pa:"ਸਭ ਤੋਂ ਅਸਰਦਾਰ"},
+  why:{en:"Why the leaves get colder than the air",hi:"पत्तियां हवा से ठंडी क्यों होती हैं",pa:"ਪੱਤੇ ਹਵਾ ਨਾਲੋਂ ਠੰਢੇ ਕਿਉਂ ਹੁੰਦੇ ਹਨ"},
+  words:{en:"In words",hi:"सरल शब्दों में",pa:"ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ"},
+  chart:{en:"Tonight hour by hour",hi:"आज रात घंटे-दर-घंटे",pa:"ਅੱਜ ਰਾਤ ਘੰਟੇ-ਦਰ-ਘੰਟੇ"},
+  air:{en:"Air",hi:"हवा",pa:"ਹਵਾ"}, leaf:{en:"Leaf level",hi:"पत्तियों का स्तर",pa:"ਪੱਤਿਆਂ ਦਾ ਪੱਧਰ"},
+  damage:{en:"Damage",hi:"नुकसान",pa:"ਨੁਕਸਾਨ"}, withAct:{en:"With this action",hi:"इस उपाय के साथ",pa:"ਇਸ ਉਪਾਅ ਨਾਲ"},
+  clear:{en:"Clear sky",hi:"साफ़ आसमान",pa:"ਸਾਫ਼ ਅਸਮਾਨ"}, calm:{en:"Calm wind",hi:"शांत हवा",pa:"ਸ਼ਾਂਤ ਹਵਾ"},
+  dry:{en:"Dry air",hi:"सूखी हवा",pa:"ਖ਼ੁਸ਼ਕ ਹਵਾ"}, low:{en:"Ground",hi:"ज़मीन",pa:"ਜ਼ਮੀਨ"},
+  noAdvice:{en:"No advice",hi:"सलाह नहीं",pa:"ਸਲਾਹ ਨਹੀਂ"}, tagline:{en:"frost guardian",hi:"पाला प्रहरी",pa:"ਕੋਰਾ ਰਖਵਾਲਾ"},
+  speak:{en:"en-IN",hi:"hi-IN",pa:"pa-IN"},
+};
+const LW = {en:{GREEN:"Safe",AMBER:"Watch",RED:"Danger",UNKNOWN:"No advice"},
+            hi:{GREEN:"सुरक्षित",AMBER:"सावधान",RED:"ख़तरा",UNKNOWN:"सलाह नहीं"},
+            pa:{GREEN:"ਸੁਰੱਖਿਅਤ",AMBER:"ਸਾਵਧਾਨ",RED:"ਖ਼ਤਰਾ",UNKNOWN:"ਸਲਾਹ ਨਹੀਂ"}};
+const CROPN = {en:{potato:"Potato",wheat:"Wheat"},hi:{potato:"आलू",wheat:"गेहूं"},pa:{potato:"ਆਲੂ",wheat:"ਕਣਕ"}};
+const STAGEN = s => String(s||"").replace(/_/g," ");
+const t = k => (T[k] && T[k][S.lang]) || (T[k] && T[k].en) || k;
+const lw = l => LW[S.lang][l] || l;
+
+const KNOBS = [
+  {k:"base",min:-6,max:14,step:.5,u:" \u00b0C",label:"Lowest air temperature"},
+  {k:"cloud",min:0,max:100,step:5,u:"%",label:"Cloud cover"},
+  {k:"wind",min:0,max:45,step:1,u:" km/h",label:"Wind"},
+  {k:"dewdep",min:0,max:14,step:.5,u:" \u00b0C",label:"Dryness (gap to dew point)"},
+  {k:"trend",min:-3,max:5,step:.5,u:" \u00b0C",label:"Warmer each following night"},
+  {k:"spread",min:.1,max:3,step:.1,u:" \u00b0C",label:"Forecast disagreement"},
+  {k:"age_h",min:0,max:24,step:1,u:" h",label:"Forecast age (refuses above 12 h)"},
+];
+const S = {lang:store.get("pala.lang")||"en", tab:"tonight", mode:"sim", params:null, preset:"clear_calm_cold", night:0, action:0,
+           data:null, seq:0, fields:[], config:null, scen:{}, seen:null, unread:0, busy:false, tipIdx:null, outage:false};
+if (!["en","hi","pa"].includes(S.lang)) S.lang = "en";
+
+/* ---------- api ---------- */
+async function api(path, opts){
+  try{
+    const res = await fetch(path, opts); const text = await res.text(); let data; try{data = JSON.parse(text)}catch(e){data = {text}}
+    return {ok:res.ok, status:res.status, data};
+  }catch(e){ return {ok:false, status:0, data:{error:"Cannot reach the server. Is it still running?"}}; }
+}
+const qs = o => new URLSearchParams(Object.entries(o).filter(([,v]) => v !== "" && v != null && v !== false)).toString();
+const user = () => $("user").value, fid = () => $("fsel").value;
+const field = () => S.fields.find(f => f.field_id === fid());
+
+/* ---------- shell ---------- */
+function buildTabs(){
+  const names = ["tonight","alerts","fields","history","accuracy"];
+  $("tabs").innerHTML = names.map(n => `<button role="tab" data-tab="${n}" aria-selected="${S.tab===n}">${esc(t(n))}${n==="alerts"&&S.unread?`<span class="dot">${S.unread}</span>`:""}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.tab));
+}
+function go(tab){
+  S.tab = tab;
+  for (const p of document.querySelectorAll(".panel")) p.classList.toggle("on", p.id === "p-"+tab);
+  if (tab === "alerts"){ S.unread = 0; $("bellN").classList.remove("on"); }
+  buildTabs();
+  if (tab === "history") loadHistory();
+  if (tab === "fields") renderFields();
+  if (tab === "tonight") renderAll();
+  if (tab === "alerts") pollInbox();
+}
+function setLang(l){
+  S.lang = l; store.set("pala.lang", l); document.documentElement.lang = l;
+  document.querySelectorAll("#langseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  $("tagline").textContent = t("tagline"); $("mLive").textContent = t("live"); $("mSim").textContent = t("sim");
+  $("alertBtn2").textContent = t("send"); buildTabs(); renderAll();
+}
+
+/* ---------- tonight ---------- */
+let reqTimer = null;
+function schedule(delay=150){ clearTimeout(reqTimer); reqTimer = setTimeout(load, delay); }
+async function load(alertFlag){
+  if (!fid()) return;
+  const my = ++S.seq; S.busy = true; $("hero").classList.add("skel");
+  if (S.mode === "live") $("srcline").textContent = "Fetching the live ensemble forecast\u2026";
+  const p = {as:user(), alert: alertFlag === true ? "1" : ""};
+  if (S.mode === "sim"){ Object.assign(p, {sim:"1"}, S.params, {outage: S.outage ? "1" : ""}); }
+  const r = await api(`/assess/${encodeURIComponent(fid())}?${qs(p)}`);
+  if (my !== S.seq) return;                         // a newer request superseded this one
+  S.busy = false; $("hero").classList.remove("skel");
+  if (!r.ok){ S.data = null; showError(r); return; }
+  S.data = r.data; if (S.night >= S.data.nights.length) S.night = 0;
+  S.action = 0; renderAll();
+  if (alertFlag === true){
+    const a = S.data.nights[0].assessment, ok = a.status === "ADVICE" && a.level === "RED";
+    $("alertMsg").textContent = ok ? "Alert workflow started. Watch the Alerts tab." : "No alert sent: tonight is not RED.";
+    if (ok) setTimeout(pollInbox, 300);
+    else toast("No alert sent: tonight is not RED. Pick the \u201cClear, calm, cold\u201d preset.", "var(--watch)");
+  }
+}
+function showError(r){
+  const blocked = r.status === 403;
+  $("outlook").innerHTML = "";
+  $("hero").className = "card hero UNKNOWN";
+  $("hero").innerHTML = `<div style="grid-column:1/-1"><h1 class="headline">${blocked ? "This field has not been shared with you" : "Could not load"}</h1>
+    <p class="mute">${esc(r.data.error || r.data.text || "Unknown error")}</p>${blocked ? `<p class="sm mute">Policy engine: ${esc(r.data.policy_engine||"")}. Switch back to the owner (top right) to share it.</p>` : ""}</div>`;
+  for (const id of ["chart","legend","actionsCard","whyCard","wordsCard"]) $(id).innerHTML = "";
+}
+function cur(){ return S.data && S.data.nights[S.night]; }
+
+function renderAll(){
+  if (S.tab !== "tonight") return;
+  const d = S.data;
+  $("chartTitle").textContent = t("chart");
+  if (!d) return;
+  renderSource(); renderOutlook(); renderHero(); renderChart(); renderActions(); renderWhy(); renderWords();
+}
+function renderSource(){
+  const n = cur(), a = n.assessment, f = field();
+  const sim = S.data.simulated ? `<span class="tag">SIMULATED</span>` : "";
+  $("srcline").innerHTML = `${f ? esc(CROPN[S.lang][f.crop]||f.crop)+" \u00b7 "+esc(STAGEN(S.data.stage))+" \u00b7 "+esc(STAGEN(S.data.terrain))+" \u00b7 " : ""}${esc(a.source)}${sim}`;
+}
+function renderOutlook(){
+  const loc = {en:"en-IN",hi:"hi-IN",pa:"pa-IN"}[S.lang];
+  $("outlook").innerHTML = S.data.nights.map((n,i) => {
+    const a = n.assessment, lv = a.status === "ADVICE" ? a.level : "UNKNOWN", dd = new Date(n.date+"T12:00:00");
+    const wk = i === 0 ? t("tonight") : dd.toLocaleDateString(loc,{weekday:"short"});
+    return `<button class="tile ${lv}" data-i="${i}" aria-pressed="${i===S.night}">
+      <span class="d">${esc(wk)}</span><span class="w">${esc(dd.toLocaleDateString(loc,{day:"numeric",month:"short"}))}</span>
+      <span class="lv lvtxt"><i class="shape"></i>${esc(lw(lv))}</span>
+      <span class="p num">${a.status==="ADVICE" ? pct(a.p_frost)+"%" : "\u2013"}</span></button>`;
+  }).join("");
+  $("outlook").querySelectorAll(".tile").forEach(b => b.onclick = () => { S.night = +b.dataset.i; S.action = 0; renderAll(); });
+}
+function renderHero(){
+  const n = cur(), a = n.assessment, ok = a.status === "ADVICE", lv = ok ? a.level : "UNKNOWN";
+  const w = a.window || {}, hero = $("hero");
+  hero.className = `card hero ${lv}`;
+  const C = 2 * Math.PI * 56, p = ok ? a.p_frost : 0;
+  const winTxt = ok && w.start ? `<span class="pill"><i class="shape ${lv}"></i>${esc(t(w.kind==="risk"?"danger":"watch"))} <b class="num">${esc(w.start)}\u2013${esc(w.end)}</b></span>` : "";
+  const cold = ok && w.coldest_time ? `<span class="pill">${esc(t("coldest"))} <b class="num">${esc(w.coldest_time)} \u00b7 ${tmp(w.coldest_canopy_p50)}</b></span>` : "";
+  hero.innerHTML = `
+    <div class="gauge" aria-hidden="true">
+      <svg viewBox="0 0 140 140"><circle class="track" cx="70" cy="70" r="56" fill="none" stroke-width="13"/>
+        <circle class="arc" id="arc" cx="70" cy="70" r="56" fill="none" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+      <div class="mid">${ok ? `<b class="num">${pct(p)}<small style="font-size:1rem">%</small></b><small>${esc(t("chance"))}</small>` : `<b style="font-size:1.5rem">\u2013</b><small>${esc(t("noAdvice"))}</small>`}</div>
+    </div>
+    <div>
+      <div class="row" style="margin-bottom:6px"><span class="pill lvtxt" style="border-color:var(--c)"><i class="shape ${lv}"></i><b>${esc(lw(lv))}</b></span>
+        ${S.data.simulated ? '<span class="tag" style="margin:0">SIMULATED</span>' : ""}</div>
+      <h1 class="headline" id="headline">${esc(n.headline[S.lang])}</h1>
+      ${!ok && a.reasons.length ? `<p class="sm mute" style="margin:-4px 0 10px">${a.reasons.map(esc).join(" ")}</p>` : ""}
+      <div class="facts">${winTxt}${cold}
+        <span class="pill">${esc(t("age"))} <b class="num">${a.data_age_h==null?"\u2013":a.data_age_h.toFixed(1)+" h"}</b></span>
+        ${ok ? `<span class="pill">${esc(t("conf"))} <b class="num">${pct(a.confidence)}%</b></span>` : ""}</div>
+      <div class="row"><button class="btn primary" id="sendBtn">${esc(t("send"))}</button>
+        <button class="btn" id="speakBtn">\u{1F50A} ${esc(t("read"))}</button></div>
+      <p class="infoline" id="speakNote"></p>
+    </div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const el = $("arc"); if (el) el.style.strokeDashoffset = C * (1 - p); }));
+  $("sendBtn").onclick = () => { S.night = 0; load(true); };
+  $("speakBtn").onclick = speak; setupSpeak();
+  $("live").textContent = n.headline[S.lang];
+}
+
+/* read aloud: browser voice. Production design would use Amazon Polly (see README). */
+function voiceFor(lang){ const l = T.speak[lang]; const vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; return vs.find(v => v.lang.replace("_","-").toLowerCase().startsWith(l.toLowerCase().slice(0,2))); }
+function setupSpeak(){
+  const b = $("speakBtn"), note = $("speakNote"); if (!b) return;
+  if (!("speechSynthesis" in window)){ b.disabled = true; note.textContent = "This browser cannot read aloud."; return; }
+  if (!voiceFor(S.lang)){ note.textContent = `No ${S.lang === "en" ? "English" : S.lang === "hi" ? "Hindi" : "Punjabi"} voice is installed on this device, so reading aloud may be silent. (The AWS design uses Amazon Polly.)`; }
+  else note.textContent = "Voice: your browser's built-in voice.";
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = setupSpeak;
+function speak(){
+  const n = cur(); if (!n || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(n.headline[S.lang] + " " + n.explanations[S.lang]);
+  u.lang = T.speak[S.lang]; const v = voiceFor(S.lang); if (v) u.voice = v; speechSynthesis.speak(u);
+}
+
+/* ---------- the night chart ---------- */
+function renderChart(){
+  const n = cur(), a = n.assessment, box = $("chart");
+  if (a.status !== "ADVICE" || !a.profile.length){
+    box.innerHTML = `<div class="empty" style="color:#b7c7e3">${esc(n.explanations[S.lang])}</div>`; $("legend").innerHTML = ""; box._geo = null; return;
+  }
+  const P = a.profile, W = Math.max(300, $("chartwrap").clientWidth), H = W < 520 ? 270 : 330;
+  const m = {l:42, r:12, t:20, b:30}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const act = n.actions[S.action];
+  const all = P.flatMap(r => [r.canopy_p10, r.air_p50, r.canopy_p90]).concat([a.threshold_c, 0]).concat(act ? act.canopy_p50_after : []);
+  let y0 = Math.floor(Math.min(...all) - .5), y1 = Math.ceil(Math.max(...all) + .5);
+  if (y1 - y0 < 6) y1 = y0 + 6;
+  const X = i => m.l + iw * i / (P.length - 1), Y = v => m.t + ih * (1 - (v - y0) / (y1 - y0));
+  const line = vals => vals.map((v,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const band = P.map((r,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(r.canopy_p90).toFixed(1)}`).join("") +
+               P.map((r,i) => `L${X(P.length-1-i).toFixed(1)},${Y(P[P.length-1-i].canopy_p10).toFixed(1)}`).join("") + "Z";
+  const wd = a.window || {}, step = iw / (P.length - 1);
+  const win = wd.start_index != null ? `<rect x="${(X(wd.start_index)-step/2).toFixed(1)}" y="${m.t}" width="${(step*(wd.end_index-wd.start_index+1)).toFixed(1)}" height="${ih}" fill="url(#hatch${wd.kind==="risk"?"R":"W"})" opacity=".95"/>
+     <text x="${(X(wd.start_index)-step/2+6).toFixed(1)}" y="${m.t+14}" fill="${wd.kind==="risk"?"#ffc2cc":"#ffe3a3"}" font-size="12" font-weight="700">${esc(t(wd.kind==="risk"?"danger":"watch"))}</text>` : "";
+  let ticks = ""; for (let v = Math.ceil(y0/2)*2; v <= y1; v += 2) ticks += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v===0?.35:.09}" ${v===0?'stroke-dasharray="2 4"':""}/><text x="${m.l-6}" y="${Y(v)+4}" fill="#b7c7e3" font-size="11" text-anchor="end">${v}\u00b0</text>`;
+  const xl = P.map((r,i) => i % 3 === 0 ? `<text x="${X(i)}" y="${H-9}" fill="#b7c7e3" font-size="11" text-anchor="middle">${esc(r.t)}</text>` : "").join("");
+  const ci = wd.coldest_index, cy = Y(P[ci].canopy_p50);
+  const lab = tmp(P[ci].canopy_p50), lx = Math.min(Math.max(X(ci), m.l + 44), W - m.r - 44);
+  const overlay = act ? `<path d="${line(act.canopy_p50_after)}" fill="none" stroke="#7ff0b0" stroke-width="2.6" stroke-dasharray="7 4"/>` : "";
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Hour by hour air and leaf-level temperature">
+    <defs>
+      <linearGradient id="sky" x1="0" x2="1"><stop offset="0" stop-color="#34497f"/><stop offset=".22" stop-color="#1a2852"/><stop offset=".5" stop-color="#0e1730"/>
+        <stop offset=".78" stop-color="#112343"/><stop offset=".93" stop-color="#2d4a73"/><stop offset="1" stop-color="#7a5f66"/></linearGradient>
+      <pattern id="hatchR" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(255,110,135,.20)"/><line x1="0" y1="0" x2="0" y2="9" stroke="rgba(255,255,255,.35)" stroke-width="2"/></pattern>
+      <pattern id="hatchW" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(255,196,80,.16)"/><line x1="0" y1="0" x2="0" y2="9" stroke="rgba(255,255,255,.28)" stroke-width="2"/></pattern>
+    </defs>
+    <rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="url(#sky)"/>${ticks}${win}
+    <path d="${band}" fill="#8fe3ff" fill-opacity=".26"/>
+    <path d="${line(P.map(r=>r.air_p50))}" fill="none" stroke="#e8eefb" stroke-opacity=".8" stroke-width="2" stroke-dasharray="3 5"/>
+    <line x1="${m.l}" x2="${W-m.r}" y1="${Y(a.threshold_c)}" y2="${Y(a.threshold_c)}" stroke="#ff8f9f" stroke-width="1.8" stroke-dasharray="8 5"/>
+    <text x="${m.l+6}" y="${Y(a.threshold_c)-6}" fill="#ffb3be" font-size="12" text-anchor="start">${esc(t("damage"))} ${tmp(a.threshold_c)}</text>
+    ${overlay}<path class="draw" d="${line(P.map(r=>r.canopy_p50))}" fill="none" stroke="#8fe3ff" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="${X(ci)}" cy="${cy}" r="5.5" fill="#fff" stroke="#8fe3ff" stroke-width="2.5"/>
+    <text x="${lx}" y="${cy+20}" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">${esc(lab)}</text>
+    ${xl}<line id="guide" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="#fff" stroke-opacity=".6" style="display:none"/>
+  </svg>`;
+  const lg = [`<span><i style="border-color:#e8eefb;border-top-style:dotted"></i>${esc(t("air"))}</span>`,
+              `<span><i style="border-color:#8fe3ff"></i>${esc(t("leaf"))} <small>(10\u201390%)</small></span>`,
+              `<span><i style="border-color:#ff8f9f;border-top-style:dashed"></i>${esc(t("damage"))}</span>`];
+  if (act) lg.push(`<span><i style="border-color:#7ff0b0;border-top-style:dashed"></i>${esc(t("withAct"))}: ${esc(act.label[S.lang])}</span>`);
+  $("legend").innerHTML = lg.join("");
+  $("chartAlt").textContent = `${n.headline[S.lang]} ${n.explanations[S.lang]}`;
+  box._geo = {X, m, iw, ih, P, W, H, Y};
+}
+function tipAt(i){
+  const g = $("chart")._geo, n = cur(); if (!g) return;
+  i = Math.max(0, Math.min(g.P.length - 1, i)); S.tipIdx = i;
+  const r = g.P[i], tip = $("tip"), guide = document.getElementById("guide"), act = n.actions[S.action];
+  guide.setAttribute("x1", g.X(i)); guide.setAttribute("x2", g.X(i)); guide.style.display = "";
+  tip.innerHTML = `<b class="num">${esc(r.t)}</b>${esc(t("air"))}: ${tmp(r.air_p50)}<br>${esc(t("leaf"))}: <b>${tmp(r.canopy_p50)}</b><br><span style="color:#566879">${tmp(r.canopy_p10)} \u2026 ${tmp(r.canopy_p90)}</span><br>${esc(t("risk"))}: <b>${pct(r.p_below)}%</b>` +
+    (act ? `<br>${esc(t("withAct"))}: ${tmp(act.canopy_p50_after[i])}` : "");
+  tip.style.display = "block";
+  const x = g.X(i), wrapW = $("chartwrap").clientWidth;
+  tip.style.left = Math.min(Math.max(4, x - 75), wrapW - 160) + "px"; tip.style.top = "26px";
+}
+(() => {
+  const w = $("chartwrap");
+  const idx = e => { const g = $("chart")._geo; if (!g) return null; const rect = w.getBoundingClientRect();
+    return Math.round((e.clientX - rect.left - g.m.l) / g.iw * (g.P.length - 1)); };
+  w.addEventListener("pointermove", e => { const i = idx(e); if (i != null) tipAt(i); });
+  w.addEventListener("pointerleave", () => { $("tip").style.display = "none"; const gd = document.getElementById("guide"); if (gd) gd.style.display = "none"; });
+  w.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ e.preventDefault(); tipAt((S.tipIdx ?? 0) + (e.key === "ArrowRight" ? 1 : -1)); }
+  });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S.tab === "tonight" && S.data) renderChart(); }, 120); });
+})();
+
+/* ---------- actions, why, words ---------- */
+const ICON = {light_irrigation_evening:'<path d="M12 3c3 4.2 6 7.1 6 10.5A6 6 0 0 1 6 13.5C6 10.1 9 7.2 12 3z"/>',
+  smoke_or_straw_fires:'<path d="M5 20c2.4-2.2.2-4.4 2.4-6.6s.2-4.4 2.4-6.6M11 20c2.4-2.2.2-4.4 2.4-6.6s.2-4.4 2.4-6.6M17 20c2.4-2.2.2-4.4 2.4-6.6"/>',
+  cover_with_straw_or_cloth:'<path d="M3 18c2.5-9.5 15.5-9.5 18 0M3 18h18M8 13.5l1 4.5M16 13.5l-1 4.5"/>'};
+function renderActions(){
+  const n = cur(), a = n.assessment, box = $("actionsCard");
+  if (a.status !== "ADVICE" || !n.actions.length){ box.innerHTML = ""; box.style.display = "none"; return; }
+  box.style.display = "";
+  box.innerHTML = `<h2>${esc(t("act"))}</h2><p class="mute sm" style="margin-top:-4px">${esc(t("actHint"))}</p><div class="acts">` +
+    n.actions.map((x,i) => `<button class="act ${x.level_after}" data-i="${i}" aria-pressed="${i===S.action}">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[x.action]||""}</svg>
+      <span class="t">${esc(x.label[S.lang])}${i===0?`<span class="best">${esc(t("best"))}</span>`:""}</span>
+      <span class="ba"><span class="num">${esc(t("risk"))} ${pct(x.p_before)}% \u2192 <b>${pct(x.p_after)}%</b> <span class="mute">(+${x.assumed_warming_c.toFixed(1)} \u00b0C, est.)</span></span>
+        <span class="bar before"><i style="width:${pct(x.p_before)}%"></i></span><span class="bar after"><i style="width:${pct(x.p_after)}%"></i></span></span>
+      <span class="sm mute">${esc(x.timing[S.lang])}</span></button>`).join("") + `</div>`;
+  box.querySelectorAll(".act").forEach(b => b.onclick = () => { const i = +b.dataset.i; S.action = S.action === i ? -1 : i; renderActions(); renderChart(); });
+}
+function renderWhy(){
+  const n = cur(), a = n.assessment, d = a.drivers, box = $("whyCard");
+  if (a.status !== "ADVICE" || !d){ box.innerHTML = ""; box.style.display = "none"; return; }
+  box.style.display = "";
+  const row = (name, frac, extra) => `<div class="meter"><span>${esc(name)}</span><span class="bar"><i style="width:${Math.round(Math.max(0,Math.min(1,frac))*100)}%"></i></span><span class="num sm">${esc(extra)}</span></div>`;
+  const ground = {low_lying:1, flat:.3, raised:0}[d.terrain] ?? 0;
+  box.innerHTML = `<h2>${esc(t("why"))}</h2><div class="why"><div>
+      <div class="sm mute">${esc(d.time)}</div>
+      <div class="drop"><div>${esc(t("air"))}<b class="num">${tmp(d.air_c)}</b></div><span style="font-size:1.6rem;padding-bottom:6px">\u2192</span>
+        <div>${esc(t("leaf"))}<b class="num" style="color:var(--c)">${tmp(d.canopy_c)}</b></div></div>
+      <p class="sm mute" style="margin:0">Cooling by clear sky and still air: \u2212${d.cooling_c.toFixed(1)} \u00b0C. Cold air pooling on this ground: \u2212${d.terrain_extra_c.toFixed(1)} \u00b0C. (Heuristic model.)</p></div>
+    <div>${row(t("clear"), d.clear, d.cloud_pct + "% cloud")}${row(t("calm"), d.calm, d.wind_kmh.toFixed(0) + " km/h")}
+      ${row(t("dry"), d.dry, d.dew_gap_c.toFixed(1) + " \u00b0C gap")}${row(t("low"), ground, STAGEN(d.terrain))}</div></div>`;
+}
+function renderWords(){
+  const n = cur(), a = n.assessment;
+  $("wordsCard").innerHTML = `<h2>${esc(t("words"))}</h2><p style="margin:0 0 8px;max-width:70ch">${esc(n.explanations[S.lang])}</p>
+    <p class="sm mute" style="margin:0">Written by templates from the engine's numbers${S.night===0 && S.data.explanation_source && S.data.explanation_source!=="scripted" ? "; text source: "+esc(S.data.explanation_source) : ""}. A generated sentence is rejected if it contains any number the engine did not produce. ${a.status==="ADVICE" ? "The percentage is the share of "+a.n_members+" ensemble forecast members that reach the damage temperature. It is not a guarantee." : ""}</p>`;
+}
+
+/* ---------- what-if panel ---------- */
+function buildKnobs(){
+  $("knobs").innerHTML = KNOBS.map(k => `<div class="knob"><label for="k_${k.k}">${esc(k.label)}<output id="o_${k.k}"></output></label>
+    <input type="range" id="k_${k.k}" min="${k.min}" max="${k.max}" step="${k.step}"></div>`).join("") +
+    `<div class="knob"><label for="k_outage">Weather feed</label><label style="color:var(--ink)"><input type="checkbox" id="k_outage"> simulate the feed being down</label></div>`;
+  KNOBS.forEach(k => { $("k_"+k.k).oninput = e => { S.params[k.k] = +e.target.value; S.preset = ""; syncKnobs(); schedule(); }; });
+  $("k_outage").onchange = e => { S.outage = e.target.checked; S.preset = ""; syncKnobs(); schedule(0); };
+  $("presets").innerHTML = Object.entries(S.scen).map(([key,v]) => `<button data-p="${esc(key)}" aria-pressed="false">${esc(v.label)}</button>`).join("");
+  $("presets").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const sc = S.scen[b.dataset.p]; S.preset = b.dataset.p; S.params = {...sc.params}; S.outage = !!sc.params.outage; S.night = 0; syncKnobs(); load();
+  });
+}
+function syncKnobs(){
+  KNOBS.forEach(k => { const v = S.params[k.k]; $("k_"+k.k).value = v; $("o_"+k.k).textContent = (+v).toFixed(k.step < 1 ? 1 : 0) + k.u; });
+  $("k_outage").checked = S.outage;
+  $("presets").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === S.preset));
+}
+function setMode(m){
+  S.mode = m; $("mLive").setAttribute("aria-pressed", m === "live"); $("mSim").setAttribute("aria-pressed", m === "sim");
+  $("whatif").classList.toggle("on", m === "sim");
+  if (m === "sim"){ if (!S.params){ S.params = {...S.scen.clear_calm_cold.params}; } syncKnobs(); }
+  S.night = 0; load();
+}
+
+/* ---------- fields ---------- */
+async function loadFields(keep){
+  const r = await api(`/fields?${qs({as:user()})}`);
+  S.fields = r.ok ? r.data.fields : [];
+  if (r.ok) $("engineName").textContent = r.data.policy_engine;
+  $("fsel").innerHTML = S.fields.map(f => `<option value="${esc(f.field_id)}">${esc(f.field_id)}</option>`).join("");
+  if (keep && S.fields.some(f => f.field_id === keep)) $("fsel").value = keep;
+  return S.fields.length > 0;
+}
+function renderFields(){
+  const box = $("fieldlist");
+  if (!S.fields.length){ box.innerHTML = `<div class="empty">Nothing has been shared with \u201c${esc(user())}\u201d.<br><button class="btn sm" id="tryBtn" style="margin-top:10px">Try opening demo-potato-ropar anyway</button><p id="tryMsg" class="bad"></p></div>`;
+    $("tryBtn").onclick = async () => { const t2 = await api(`/assess/demo-potato-ropar?${qs({as:user()})}`); $("tryMsg").textContent = t2.ok ? "Opened (it was shared with you)." : `Blocked (${t2.status}): ${t2.data.error}`; }; return; }
+  box.innerHTML = S.fields.map(f => `<div class="fieldcard"><div class="row"><b>${esc(f.field_id)}</b>
+      <span class="pill">${esc(CROPN.en[f.crop]||f.crop)} \u00b7 ${esc(STAGEN(f.stage))}</span><span class="pill">${esc(STAGEN(f.terrain))}</span>
+      <span class="pill">${esc(f.lat)}, ${esc(f.lon)}</span><span class="pill">alerts in ${esc(f.lang)}</span><span class="pill">owner: ${esc(f.owner)}</span></div>
+      <div class="sm mute">Contacts: ${esc(f.farmer_name||"not set")} (primary) \u00b7 ${esc(f.backup_name||"not set")} (backup)</div>
+      ${f.viewers ? `<div class="row"><span class="sm mute">Shared with:</span>${f.viewers.map(v => `<span class="chip">${esc(v)}<button data-rev="${esc(f.field_id)}|${esc(v)}" aria-label="Stop sharing with ${esc(v)}">\u00d7</button></span>`).join("") || '<span class="sm mute">nobody</span>'}
+        <input class="inp" data-sh="${esc(f.field_id)}" placeholder="user id" size="10" style="padding:4px 8px"><button class="btn sm" data-share="${esc(f.field_id)}">Share</button></div>` : ""}</div>`).join("");
+  box.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => { const [f,v] = b.dataset.rev.split("|"); share(f, v, true); });
+  box.querySelectorAll("[data-share]").forEach(b => b.onclick = () => { const f = b.dataset.share, v = box.querySelector(`[data-sh="${f}"]`).value.trim(); if (v) share(f, v, false); });
+}
+async function share(f, viewer, revoke){
+  const r = await api(`/fields/${encodeURIComponent(f)}/share?${qs({as:user()})}`, {method:"POST", body:JSON.stringify({viewer, revoke})});
+  if (!r.ok) toast(`Blocked (${r.status}): ${r.data.error}`, "var(--danger)");
+  await loadFields(fid()); renderFields();
+}
+$("nf_btn").onclick = async () => {
+  const body = {field_id:$("nf_id").value.trim(), crop:$("nf_crop").value, sowing_date:$("nf_sow").value, terrain:$("nf_terrain").value,
+    lat:$("nf_lat").value, lon:$("nf_lon").value, lang:$("nf_lang").value, farmer_name:$("nf_name").value, backup_name:$("nf_backup").value};
+  const r = await api(`/fields?${qs({as:user()})}`, {method:"POST", body:JSON.stringify(body)});
+  $("nf_msg").className = "sm " + (r.ok ? "ok" : "bad"); $("nf_msg").textContent = r.ok ? "Added." : r.data.error;
+  if (r.ok){ await loadFields(body.field_id); renderFields(); }
+};
+$("nf_geo").onclick = () => {
+  if (!navigator.geolocation){ $("nf_msg").textContent = "This browser cannot share its location."; return; }
+  navigator.geolocation.getCurrentPosition(p => { $("nf_lat").value = p.coords.latitude.toFixed(3); $("nf_lon").value = p.coords.longitude.toFixed(3); $("nf_msg").textContent = ""; },
+    () => { $("nf_msg").className = "sm bad"; $("nf_msg").textContent = "Location was not shared. Type the coordinates instead."; });
+};
+
+/* ---------- history ---------- */
+const OUTN = {frost:"Frost damage", light:"Light frost", none:"No frost"};
+async function loadHistory(){
+  if (!fid()){ $("hist").innerHTML = '<div class="empty">No field selected.</div>'; return; }
+  const r = await api(`/history/${encodeURIComponent(fid())}?${qs({as:user()})}`);
+  if (!r.ok){ $("hist").innerHTML = `<div class="empty bad">${esc(r.data.error||"Could not load")}</div>`; return; }
+  const d = r.data;
+  if (!d.nights.length) $("hist").innerHTML = `<div class="empty">No saved nights yet.<br>Live runs are saved automatically. Sending a demo alert saves a row labelled SIMULATED.</div>`;
+  else $("hist").innerHTML = `<table><tr><th>Night</th><th>Result</th><th>Chance</th><th>Likely leaf low</th><th>What happened</th></tr>` + d.nights.map(n => {
+    const lv = n.status === "ADVICE" ? n.level : "UNKNOWN";
+    const out = n.simulated ? '<span class="tag" style="margin:0">SIMULATED, not scored</span>' : n.outcome ? esc(OUTN[n.outcome]) :
+      (d.can_report && n.status === "ADVICE" ? Object.keys(OUTN).map(k => `<button class="btn sm" data-o="${esc(n.night)}|${k}">${OUTN[k]}</button>`).join(" ") : '<span class="mute">not reported</span>');
+    return `<tr class="${lv}"><td class="num">${esc(n.night)}</td><td class="lvtxt"><i class="shape ${lv}"></i> ${esc(lw(lv))}</td>
+      <td class="num">${n.p_frost==null?"\u2013":pct(n.p_frost)+"%"}</td><td class="num">${n.canopy_min_p50==null?"\u2013":tmp(n.canopy_min_p50)}</td><td>${out}</td></tr>`; }).join("") + `</table>`;
+  $("hist").querySelectorAll("[data-o]").forEach(b => b.onclick = async () => {
+    const [night, result] = b.dataset.o.split("|");
+    const x = await api(`/outcomes?${qs({as:user()})}`, {method:"POST", body:JSON.stringify({field_id:fid(), night, result})});
+    if (!x.ok) toast(x.data.error, "var(--danger)"); loadHistory(); });
+  const rows = ["RED","AMBER","GREEN"].map(l => { const b = d.scoreboard[l];
+    return `<tr class="${l}"><td class="lvtxt"><i class="shape ${l}"></i> ${esc(lw(l))}</td><td class="num">${b.nights}</td><td class="num">${b.frost}</td><td class="num">${b.light}</td><td class="num">${b.none}</td></tr>`; }).join("");
+  const any = Object.values(d.scoreboard).some(b => b.nights);
+  $("board").innerHTML = any ? `<table><tr><th>Predicted</th><th>Reported nights</th><th>Frost damage</th><th>Light frost</th><th>No frost</th></tr>${rows}</table>`
+    : '<div class="empty">No reported nights yet. After a live night, tell Pala what happened and this fills in.</div>';
+}
+
+/* ---------- alerts: workflow, inbox, bell ---------- */
+async function pollInbox(){
+  if (!S.config) return;
+  const [o, e] = await Promise.all([api("/api/outbox"), api("/api/executions")]);
+  if (!o.ok || !e.ok) return;
+  const ms = o.data.messages, ex = e.data.executions;
+  if (S.seen === null){ S.seen = new Set(ms.map(m => m.id)); }
+  else { const fresh = ms.filter(m => !S.seen.has(m.id)); fresh.forEach(m => S.seen.add(m.id));
+    if (fresh.length){ if (S.tab !== "alerts"){ S.unread += fresh.length; $("bellN").textContent = S.unread; $("bellN").classList.add("on"); buildTabs(); }
+      toast(fresh[0].subject, fresh[0].subject.startsWith("ESCALATION") ? "var(--watch)" : "var(--danger)"); } }
+  if (S.tab === "alerts") renderAlerts(ms, ex);
+}
+function renderAlerts(ms, ex){
+  const x = ex[0], tt = ts => new Date(ts*1000).toLocaleTimeString(), f = field() || {};
+  let st = ["", "", ""];
+  if (x){ const ev = x.events.map(v => v.state + "|" + v.detail);
+    const timedOut = s => ev.some(v => v.startsWith(s+"|timed out")), acked = s => ev.some(v => v.startsWith(s+"|acknowledged"));
+    st[0] = acked("NotifyFarmer") ? "done" : timedOut("NotifyFarmer") ? "fail" : x.current && x.current.state === "NotifyFarmer" ? "active" : "";
+    st[1] = acked("EscalateToContact") ? "done" : timedOut("EscalateToContact") ? "fail" : x.current && x.current.state === "EscalateToContact" ? "active" : (st[0] === "done" ? "skip" : "");
+    st[2] = x.status === "SUCCEEDED" ? "done" : x.status === "FAILED" ? "fail" : ""; }
+  $("flow").innerHTML = `<div class="node ${st[0]}"><b>Notify farmer</b>${esc(f.farmer_name||"primary contact")}</div><span class="arrow">\u2192</span>
+    <div class="node ${st[1]}"><b>Escalate</b>${esc(f.backup_name||"backup contact")}</div><span class="arrow">\u2192</span>
+    <div class="node ${st[2]}"><b>${x && x.status==="FAILED" ? "Unacknowledged" : "Acknowledged"}</b>${x ? esc(x.status.toLowerCase()) : "waiting for an alert"}</div>`;
+  const c = x && x.current;
+  $("cdwrap").style.display = c ? "" : "none";
+  if (c){ const total = c.deadline - c.started, left = Math.max(0, c.deadline - Date.now()/1000);
+    $("cdbar").style.width = (100 * left / total) + "%"; $("cdtext").textContent = `Escalates in ${Math.ceil(left)} s unless someone acknowledges.`; }
+  else $("cdtext").textContent = "";
+  $("inbox").innerHTML = ms.length ? ms.slice(0,6).map(m => { const link = (m.message.match(/Acknowledge: (\S+)/) || [])[1], body = m.message.split("\n\nAcknowledge:")[0];
+    const safe = link && link.startsWith(location.origin + "/ack/");
+    return `<div class="mail ${m.subject.startsWith("ESCALATION")?"esc":""}"><div class="ev">${tt(m.ts)} \u00b7 email</div><b>${esc(m.subject)}</b>\n${esc(body)}
+      ${safe ? `\n<button class="btn sm" data-ack="${esc(link)}">Acknowledge</button>` : ""}</div>`; }).join("") : '<div class="empty">No alerts yet. Choose the "Clear, calm, cold" preset on the Tonight tab, then send an alert.</div>';
+  $("inbox").querySelectorAll("[data-ack]").forEach(b => b.onclick = async () => { const r = await fetch(b.dataset.ack); b.textContent = await r.text(); b.disabled = true; pollInbox(); });
+  $("exlog").innerHTML = ex.length ? ex.slice(0,3).map(e => `<div style="margin-bottom:10px"><b>${esc(e.name)}</b> <b class="${e.status==="SUCCEEDED"?"ok":e.status==="FAILED"?"bad":""}">${esc(e.status)}</b>` +
+    e.events.map(v => `<div class="ev">${tt(v.ts)} \u00b7 ${esc(v.state)}: ${esc(v.detail)}</div>`).join("") + "</div>").join("") : '<span class="mute">Nothing has run yet.</span>';
+}
+let toastT; function toast(msg, color){ const el = $("toast"); el.textContent = msg; el.style.borderLeftColor = color || "var(--danger)"; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 5000); }
+
+/* ---------- accuracy ---------- */
+$("btBtn").onclick = async () => {
+  $("bt").textContent = "Running (about 5 seconds)\u2026";
+  const r = await api("/api/backtest");
+  if (!r.ok){ $("bt").textContent = "The calibration check runs only in local mode."; return; }
+  const d = r.data, st = d.stability;
+  const bars = rows => rows.map(x => `<tr><td>${esc(x.bin)}</td><td class="num">${x.n}</td><td style="width:45%"><div class="ba"><span class="bar before"><i style="width:${pct(x.mean_predicted)}%"></i></span><span class="bar after"><i style="width:${pct(x.observed_rate)}%;background:var(--accent)"></i></span></div></td><td class="num">${x.mean_predicted} / ${x.observed_rate}</td></tr>`).join("");
+  $("bt").className = "sm";
+  $("bt").innerHTML = `<div class="fgrid" style="margin-bottom:12px"><div class="card" style="box-shadow:none"><div class="mute">Engine, Brier score</div><b style="font-size:1.8rem" class="num">${d.brier_test_after}</b></div>
+      <div class="card" style="box-shadow:none"><div class="mute">Always predict the average</div><b style="font-size:1.8rem" class="num">${d.brier_test_climatology}</b></div></div>
+    <p style="margin:0">Lower is better. On ${d.n_test} held-out synthetic nights (${pct(d.frost_rate_test)}% had frost) the engine beat the baseline${st ? ` on ${st.beats_baseline} of ${st.datasets} independent datasets` : ""}.</p>
+    <p><b>Fitting the cooling constant.</b> Default ${d.default_cooling_c} \u00b0C, fitted ${d.fitted_cooling_c} \u00b0C (hidden truth ${d.reference_cooling_c} \u00b0C). ${st ? `Across ${st.datasets} datasets the fit improved the score ${st.fit_better} times and worsened it ${st.fit_worse} times (mean change ${st.mean_improvement} \u00b1 ${st.sd_improvement}). Treat it as noise.` : ""}</p>
+    <p class="mute">${esc(d.note)}</p><table><tr><th>Predicted</th><th>Nights</th><th>Predicted (grey) vs observed (blue)</th><th>Values</th></tr>${bars(d.reliability_after)}</table>`;
+};
+
+/* ---------- boot ---------- */
+$("alertBtn2").onclick = () => { go("tonight"); setTimeout(() => load(true), 50); };
+$("resetBtn").onclick = async () => { await api("/api/reset", {method:"POST"}); S.seen = new Set(); pollInbox(); };
+$("mLive").onclick = () => setMode("live"); $("mSim").onclick = () => setMode("sim");
+document.querySelectorAll("#langseg button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$("fsel").onchange = () => { S.night = 0; load(); };
+$("user").onchange = async () => { if (await loadFields()) load(); else { S.data = null; renderFields(); showError({status:403, data:{error:`Nothing has been shared with \u201c${user()}\u201d.`}}); } };
+$("bell").onclick = () => go("alerts");
+
+(async () => {
+  document.documentElement.lang = S.lang;
+  $("nf_sow").value = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
+  const c = await api("/api/config"); S.config = c.ok ? c.data : null;
+  const sc = await api("/scenarios"); S.scen = sc.ok ? sc.data : {};
+  S.params = S.scen.clear_calm_cold ? {...S.scen.clear_calm_cold.params} : {base:1,cloud:5,wind:1,dewdep:6,trend:1.2,spread:1,age_h:1};
+  buildKnobs(); if (innerWidth >= 760) $("knobsBox").open = true; setLang(S.lang);
+  if (await loadFields()){ setMode("sim"); } else { renderFields(); }
+  setInterval(pollInbox, 1500); pollInbox();
+})();
+</script>
+</body>
+</html>
